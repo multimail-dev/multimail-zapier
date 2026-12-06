@@ -5,16 +5,20 @@ const zapier = require('zapier-platform-core');
 const App = require('../index');
 const appTester = zapier.createAppTester(App);
 
+// Needs a real key; the live API rejects placeholder keys with 401.
+const itWithKey = process.env.MULTIMAIL_API_KEY ? it : it.skip;
+
 describe('custom auth', () => {
-  it('passes authentication and returns json', async () => {
+  itWithKey('passes authentication and returns json', async () => {
     const bundle = {
       authData: {
-        apiKey: 'secret',
+        apiKey: process.env.MULTIMAIL_API_KEY,
       },
     };
 
     const response = await appTester(App.authentication.test, bundle);
-    expect(response.data).toHaveProperty('username');
+    // connectionLabel renders {{json.account.name}}.
+    expect(response.data).toHaveProperty('account');
   });
 
   it('fails on bad auth', async () => {

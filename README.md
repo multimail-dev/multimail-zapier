@@ -33,6 +33,16 @@ zapier scaffold create contact
 
 Find out more on the latest docs: https://github.com/zapier/zapier-platform/blob/main/packages/cli/README.md.
 
+## Runtime and transport security
+
+The integration requires Node.js `>=22.20.0` (pinned in `package.json` `engines` and `.nvmrc`). Node 22.20.0 is the first Node 22 release built on OpenSSL 3.5 (3.5.2); 22.19.0 and earlier ship OpenSSL 3.0. That matches the Node 22 runtime Zapier Platform v18 runs on, so `zapier test` locally behaves like production. Move the floor to Node 24 once Zapier supports it.
+
+OpenSSL 3.5 offers the hybrid post-quantum key exchange `X25519MLKEM768` first in its default TLS 1.3 group list. Every `z.request()` call goes to `https://api.multimail.dev/v1/...`, which negotiates `X25519MLKEM768`. The integration does not set `ecdhCurve` or any other TLS option and does no cryptography of its own. It relies on Node's defaults.
+
+`test/transport.test.js` checks that every trigger, search, create, and the auth test request only `https://api.multimail.dev/v1/` URLs. It also checks that the runtime has OpenSSL `>=3.5` with `X25519MLKEM768` available.
+
+The `X-MultiMail-Identity` header is signed server-side by MultiMail. Nothing in this integration signs it or holds signing keys.
+
 ## Compliance
 
 MultiMail handles regulatory compliance at the infrastructure layer — no Zapier-side code changes needed:
